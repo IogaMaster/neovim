@@ -38,7 +38,7 @@ vim.opt.spelllang = 'en_us'
 vim.opt.spell = true
 vim.o.winborder = 'rounded'
 
-require('vim._core.ui2').enable({ enable = true })
+require('vim._core.ui2').enable { enable = true }
 
 -- Neovide
 if vim.g.neovide then
@@ -74,3 +74,10 @@ vim.api.nvim_create_autocmd('BufEnter', {
     end
   end,
 })
+
+vim.opt.list = true
+vim.opt.listchars = {
+  lead = '•',
+  trail = '•',
+  tab = '→ ', -- Shows leading (and other) tabs
+}
