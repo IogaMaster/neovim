@@ -75,7 +75,9 @@ vim.api.nvim_create_autocmd('BufEnter', {
   end,
 })
 
-vim.opt.list = true
+vim.keymap.set('n', '<leader>sw', function()
+  vim.opt.list = not vim.opt.list:get()
+end, { desc = 'Toggle whitespace visibility' })
 vim.opt.listchars = {
   lead = '•',
   trail = '•',
