@@ -5,6 +5,7 @@ vim.pack.add { { src = 'https://github.com/lumen-oss/lz.n' } }
 require 'options'
 require 'keymaps'
 require 'colorscheme'
+require 'autocmds'
 
 require 'pack'
 require('lz.n').load 'plugins'
