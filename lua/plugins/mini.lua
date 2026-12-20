@@ -8,7 +8,11 @@ return {
     require('mini.pairs').setup()
     require('mini.align').setup()
     require('mini.basics').setup()
-    require('mini.jump').setup()
+    require('mini.jump').setup {
+      mappings = {
+        repeat_jump = '',
+      },
+    }
     require('mini.cursorword').setup()
   end,
 }

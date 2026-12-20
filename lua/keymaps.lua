@@ -103,3 +103,89 @@ vim.api.nvim_create_autocmd('VimLeavePre', {
 
 -- Close buffers
 vim.keymap.set('n', '<leader>bc', ':bd | bd #<cr>')
+
+--- MC
+local mc_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+local vis_ns = vim.api.nvim_create_namespace 'nvim.multicursor.visuals'
+
+local function has_cursors(buf)
+  return #vim.api.nvim_buf_get_extmarks(buf or 0, mc_ns, 0, -1, {}) > 0
+end
+
+local function render(buf)
+  vim.api.nvim_buf_clear_namespace(buf, vis_ns, 0, -1)
+  local marks = vim.api.nvim_buf_get_extmarks(buf, mc_ns, 0, -1, {})
+  if #marks == 0 then
+    return
+  end
+
+  local row = vim.api.nvim_win_get_cursor(0)[1] - 1
+  vim.api.nvim_buf_set_extmark(buf, vis_ns, row, 0, {
+    virt_text = { { string.format('  %d cursors', #marks + 1), 'Comment' } },
+    virt_text_pos = 'eol',
+  })
+end
+
+local group = vim.api.nvim_create_augroup('MultiCursor', { clear = true })
+
+vim.api.nvim_create_autocmd('BufEnter', {
+  group = group,
+  callback = function(ev)
+    vim.keymap.set({ 'n', 'x' }, ';', function()
+      local first = vim.fn.mode() == 'n' and not has_cursors(ev.buf)
+      return first and 'Qq=' or 'Q'
+    end, { buffer = ev.buf, expr = true })
+  end,
+})
+
+vim.keymap.set({ 'n', 'x' }, 'g;', function()
+  local text
+  if vim.fn.mode():find '[vV\22]' then
+    local saved = vim.fn.getreg '"'
+    local saved_type = vim.fn.getregtype '"'
+    vim.cmd 'normal! y'
+    text = vim.fn.getreg '"'
+    vim.fn.setreg('"', saved, saved_type)
+    -- Place cursor at the start of the visual selection before jumping
+    vim.cmd 'normal! `['
+  else
+    text = vim.fn.expand '<cword>'
+  end
+
+  if not text or text == '' or text:find '\n' then
+    return
+  end
+
+  local was_active = has_cursors()
+  if was_active then
+    vim.cmd 'normal! q='
+  end
+  vim.cmd 'normal! Q'
+  vim.fn.search('\\c' .. vim.fn.escape(text, '\\/.*$^~[]'), 'W')
+  vim.cmd 'normal! q='
+end, { silent = true })
+
+for _, dir in ipairs { 'h', 'j', 'k', 'l' } do
+  vim.keymap.set('n', '<C-' .. dir .. '>', function()
+    return has_cursors() and ('q=' .. dir .. 'q=') or ('<C-w>' .. dir)
+  end, { expr = true })
+end
+
+vim.keymap.set('n', '<CR>', function()
+  return has_cursors() and 'q=' or '<CR>'
+end, { expr = true })
+
+vim.keymap.set('n', '<Esc>', function()
+  if has_cursors() then
+    vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+    vim.api.nvim_buf_clear_namespace(0, vis_ns, 0, -1)
+  end
+  vim.cmd 'nohlsearch'
+end, { silent = true })
+
+vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI', 'ModeChanged', 'TextChanged', 'TextChangedI' }, {
+  group = group,
+  callback = function(ev)
+    render(ev.buf)
+  end,
+})

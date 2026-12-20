@@ -85,6 +85,9 @@ local function apply_colorscheme()
     TelescopeBorder = { bg = colors.base01, fg = colors.base01 },
     TelescopeSelectionCaret = { fg = colors.base08, bg = colors.base01 },
     TelescopePromptCounter = { fg = colors.base05, bg = colors.base01 },
+    --
+    MultiCursor = { bg = '#ffffff' },
+    MultiCursorMain = { bg = '#ffffff' },
 
     -- lsp
     NormalFloat = { bg = colors.base01 },
