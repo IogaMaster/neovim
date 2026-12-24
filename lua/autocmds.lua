@@ -15,7 +15,12 @@ vim.api.nvim_create_autocmd({ 'BufNewFile', 'BufReadPost' }, {
 
     if root and dir ~= root then
       local rel_path = dir:sub(#root + 2)
-      pkg_name = rel_path:gsub('[/\\]', '_')
+      rel_path = rel_path:gsub('[/\\]src$', ''):gsub('[/\\]src[/\\]', '_'):gsub('^src[/\\]', '')
+      if rel_path == '' or rel_path == 'src' then
+        pkg_name = 'main'
+      else
+        pkg_name = rel_path:gsub('[/\\]', '_')
+      end
     end
 
     pkg_name = pkg_name:gsub('[^%w_]', '_')

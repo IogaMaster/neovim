@@ -96,12 +96,12 @@ local function apply_colorscheme()
     ['@lsp.type.parameter'] = { fg = colors.base05 },
     ['@lsp.type.property'] = { fg = colors.base05 },
     -- Treesitter
-    -- ['@variable'] = { fg = colors.base05 },
-    -- ['@variable.parameter'] = { fg = colors.base09 }, -- or colors.base05 / colors.base0C
-    -- ['@variable.member'] = { fg = colors.base0C },
-    -- ['@variable.builtin'] = { fg = colors.base0E },
-    -- ['@lsp.type.variable'] = { fg = colors.base05 },
-    -- ['@lsp.type.parameter'] = { fg = colors.base09 },
+    ['@variable'] = { fg = colors.base05 },
+    ['@variable.parameter'] = { fg = colors.base09 }, -- or colors.base05 / colors.base0C
+    ['@variable.member'] = { fg = colors.base0C },
+    ['@variable.builtin'] = { fg = colors.base0E },
+    ['@lsp.type.variable'] = { fg = colors.base05 },
+    ['@lsp.type.parameter'] = { fg = colors.base09 },
   }
 
   -- Apply highlights
